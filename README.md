@@ -1,73 +1,62 @@
-# React + TypeScript + Vite
+# Yathaartha Maharjan's portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+My personal portfolio, styled after the menus in Genshin Impact.
 
-Currently, two official plugins are available:
+![Home page](public/og-image.jpg)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Highlights
 
-## React Compiler
+- Projects laid out like an in-game wish list, with live demos and source code
+- A constellation skill tree that links each skill to where I've used it
+- A Paimon-style side menu with my resume
+- Works on desktop and on phones, upright or sideways
+- Can be used entirely with a keyboard
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Built with
 
-## Expanding the ESLint configuration
+React 19, TypeScript, Vite, styled-components, Framer Motion and React Router.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Run it locally
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Needs Node.js 20.19 or newer (22.12 or newer on Node 22).
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the site locally and reloads as you edit |
+| `npm run build` | Type-checks and builds the site into `dist` |
+| `npm run preview` | Serves the built site locally |
+| `npm run lint` | Checks the code for problems |
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Settings
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Both are optional. To set them locally, copy `.env.example` to `.env.local`.
+
+| Name | What it's for |
+| --- | --- |
+| `VITE_CONTACT_ENDPOINT` | Form service address that receives contact messages. Without it, the form opens the visitor's email app. |
+| `SITE_URL` | The site's public address, used for the picture in link previews. Filled in automatically on Vercel and Netlify. |
+
+## Where things are
+
+| Path | Contents |
+| --- | --- |
+| `src/pages` | One file per page, plus the shared `Layout` |
+| `src/components/Projects/projectsData.ts` | The project list |
+| `src/components/SkillTree/skillTreeData.ts` | Skills and how they connect |
+| `src/components/Sidebar/ResumeModal.tsx` | The resume |
+| `src/utils/constants.ts` | Colors, font and screen-size rules |
+| `assets-originals` | Full-size originals of compressed media (not deployed) |
+
+The font file only contains the characters the site needs. To add another
+language, see [the fonts README](src/assets/fonts/README.md).
+
+## Credits
+
+This is an unofficial fan project, not affiliated with or endorsed by HoYoverse.
+Genshin Impact and its artwork belong to HoYoverse, and the HYWenHei font belongs
+to its owner.
