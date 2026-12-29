@@ -37,13 +37,20 @@ import {
 } from "./About.css";
 
 const ATTRIBUTES = [
-  { label: "Location", value: "MA, USA" },
-  { label: "Affiliation", value: "Clark University" },
+  { label: "Location", value: "Boulder, CO" },
+  { label: "Affiliation", value: "Elytra Global" },
   { label: "Experience", value: "3+ years" },
   { label: "Element", value: "Full Stack" },
 ];
 
 const EXPERIENCE = [
+  {
+    company: "Elytra Global",
+    role: "Co-founder",
+    period: "May 2026 – Present",
+    description:
+      "Designing and engineering a non-custodial B2B payment orchestration platform for cross-border transactions, with a cloud-native backend in Node.js, TypeScript, and PostgreSQL.",
+  },
   {
     company: "Dzango Technologies",
     role: "Full Stack Developer",
@@ -77,12 +84,12 @@ const EXPERIENCE = [
 const EDUCATION = [
   {
     school: "Clark University",
-    degree: "Master of Science in Computer Science (STEM)",
-    period: "Jan 2022 – Present",
+    degree: "Master of Science in Computer Science (STEM) — GPA 3.91/4.0",
+    period: "Aug 2024 – May 2026",
   },
   {
     school: "Leeds Beckett University",
-    degree: "BSc (Hons) Computing — GPA 3.8/4.0",
+    degree: "BSc (Hons) Computing — GPA 3.87/4.0",
     period: "Sep 2020 – Sep 2023",
   },
 ];

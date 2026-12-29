@@ -7,7 +7,7 @@ interface SidebarCardProps {
 }
 
 export const SidebarCard = ({ icon, text, onClick }: SidebarCardProps) => (
-  <StyledCard onClick={onClick} role={onClick ? "button" : undefined}>
+  <StyledCard type="button" onClick={onClick}>
     <CardIcon>{icon}</CardIcon>
     <CardText>{text}</CardText>
   </StyledCard>

@@ -1,3 +1,4 @@
+import { useDialog } from "../../hooks/useDialog";
 import {
   CloseButton,
   Corner,
@@ -153,9 +154,18 @@ interface ResumeModalProps {
   onClose: () => void;
 }
 
-export const ResumeModal = ({ onClose }: ResumeModalProps) => (
+export const ResumeModal = ({ onClose }: ResumeModalProps) => {
+  const dialogRef = useDialog<HTMLDivElement>({ onClose });
+
+  return (
   <ModalOverlay onClick={onClose}>
-    <ResumeModalContainer onClick={(e) => e.stopPropagation()}>
+    <ResumeModalContainer
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Resume"
+      tabIndex={-1}
+      onClick={(e) => e.stopPropagation()}>
       <Corner className="top-left" />
       <Corner className="top-right" />
       <Corner className="bottom-left" />
@@ -184,10 +194,10 @@ export const ResumeModal = ({ onClose }: ResumeModalProps) => (
         </a>
       </ResumeContact>
       <TitleDivider />
-      <ResumeBody>
+      <ResumeBody tabIndex={0} role="region" aria-label="Resume details">
         <ResumeSection>
           <ResumeSectionTitle>Summary</ResumeSectionTitle>
-          <p style={{ textAlign: "justify" }}>
+          <p className="summary">
             Full-Stack Developer with over 3 years of experience designing and
             implementing scalable applications using React, Node.js, Java, and
             PostgreSQL. Proficient in developing RESTful APIs, Dockerized
@@ -338,5 +348,6 @@ export const ResumeModal = ({ onClose }: ResumeModalProps) => (
       </ResumeBody>
     </ResumeModalContainer>
   </ModalOverlay>
-);
+  );
+};
 

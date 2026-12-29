@@ -1,6 +1,8 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
+import { useDialog } from "../../hooks/useDialog";
 import { PROJECT_CATEGORIES, PROJECTS } from "./projectsData";
 import {
   AttributeItem,
@@ -8,11 +10,14 @@ import {
   AttributesLabel,
   AttributeValue,
   CardIcon,
+  CardImage,
   CardNameBar,
   CategoryButton,
   ContentWrapper,
   DetailCloseButton,
   DetailContent,
+  DetailImage,
+  DetailLinks,
   DetailPanel,
   DetailProjectIcon,
   DetailRarity,
@@ -36,9 +41,17 @@ const RARITY_STARS: Record<number, string> = {
 };
 
 function ProjectsPage() {
-  const [activeCategory, setActiveCategory] =
-    useState<ProjectCategory>("featured");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeCategory: ProjectCategory =
+    PROJECT_CATEGORIES.find(({ key }) => key === searchParams.get("category"))
+      ?.key ?? "featured";
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
+  const detailRef = useDialog<HTMLElement>({
+    open: selectedProject?.id ?? false,
+    onClose: () => setSelectedProject(null),
+    trapFocus: false,
+  });
 
   const filteredProjects =
     activeCategory === "featured"
@@ -59,13 +72,14 @@ function ProjectsPage() {
     <ProjectsContainer>
       <TimerBar>Projects</TimerBar>
 
-      <LeftSidebar>
+      <LeftSidebar $covered={selectedProject !== null} aria-label="Categories">
         {PROJECT_CATEGORIES.map(({ key, label }) => (
           <CategoryButton
             key={key}
             type="button"
             $active={activeCategory === key}
-            onClick={() => setActiveCategory(key)}>
+            aria-pressed={activeCategory === key}
+            onClick={() => setSearchParams({ category: key }, { replace: true })}>
             {label}
           </CategoryButton>
         ))}
@@ -73,7 +87,8 @@ function ProjectsPage() {
 
       <ContentWrapper>
         <GridArea
-          as={motion.main}
+          as={motion.div}
+          $covered={selectedProject !== null}
           initial={false}
           animate={{
             flex: selectedProject ? "0 0 60%" : 1,
@@ -86,7 +101,15 @@ function ProjectsPage() {
                 type="button"
                 $rarity={project.rarity}
                 onClick={() => setSelectedProject(project)}>
-                <CardIcon>{project.icon}</CardIcon>
+                {project.image ? (
+                  <CardImage
+                    src={project.image}
+                    alt=""
+                    style={{ objectPosition: project.imagePosition }}
+                  />
+                ) : (
+                  <CardIcon aria-hidden="true">{project.icon}</CardIcon>
+                )}
                 <CardNameBar>{project.name}</CardNameBar>
               </ProjectCard>
             ))}
@@ -97,6 +120,9 @@ function ProjectsPage() {
           {selectedProject && (
             <DetailPanel
               as={motion.aside}
+              ref={detailRef}
+              tabIndex={-1}
+              aria-label={`${selectedProject.name} details`}
               initial={{ x: "100%", opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: "100%", opacity: 0 }}
@@ -108,16 +134,14 @@ function ProjectsPage() {
                   aria-label="Close panel">
                   ×
                 </DetailCloseButton>
-                <DetailProjectIcon>
-                  {selectedProject.spriteUrl ? (
-                    <img
-                      src={selectedProject.spriteUrl}
-                      alt={selectedProject.name}
-                    />
-                  ) : (
-                    selectedProject.icon
-                  )}
-                </DetailProjectIcon>
+                {selectedProject.image ? (
+                  <DetailImage
+                    src={selectedProject.image}
+                    alt={`Screenshot of ${selectedProject.name}`}
+                  />
+                ) : (
+                  <DetailProjectIcon aria-hidden="true">{selectedProject.icon}</DetailProjectIcon>
+                )}
                 <DetailTitle>{selectedProject.name}</DetailTitle>
                 <DetailRarity>
                   {RARITY_STARS[selectedProject.rarity]} Rarity
@@ -134,12 +158,25 @@ function ProjectsPage() {
                   </AttributeItem>
                 ))}
 
-                <ExchangeButton
-                  href={selectedProject.url ?? "#"}
-                  target="_blank"
-                  rel="noopener noreferrer">
-                  View Project
-                </ExchangeButton>
+                <DetailLinks>
+                  {selectedProject.demoUrl && (
+                    <ExchangeButton
+                      href={selectedProject.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer">
+                      Live Demo
+                    </ExchangeButton>
+                  )}
+                  {selectedProject.codeUrl && (
+                    <ExchangeButton
+                      $secondary={Boolean(selectedProject.demoUrl)}
+                      href={selectedProject.codeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer">
+                      Source Code
+                    </ExchangeButton>
+                  )}
+                </DetailLinks>
               </DetailContent>
             </DetailPanel>
           )}

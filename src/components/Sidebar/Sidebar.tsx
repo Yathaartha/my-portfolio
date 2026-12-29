@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import backIcon from "../../assets/icons/back-arrow.png";
+import { useDialog } from "../../hooks/useDialog";
 import { ResumeModal } from "./ResumeModal";
 import copyIcon from "../../assets/icons/copy.png";
 import profilePicture from "../../assets/images/dummy-profile-pic.webp";
@@ -27,6 +28,14 @@ export const Sidebar = ({
   const [degreeTooltipOpen, setDegreeTooltipOpen] = useState(false);
   const [resumeModalOpen, setResumeModalOpen] = useState(false);
   const degreeTooltipRef = useRef<HTMLDivElement>(null);
+  const sidebarRef = useDialog<HTMLElement>({
+    open: sidebarOpen,
+    onClose: () => {
+      // Escape closes the degree note first, if it's showing
+      if (degreeTooltipOpen) setDegreeTooltipOpen(false);
+      else setSidebarOpen(false);
+    },
+  });
 
   useEffect(() => {
     if (!degreeTooltipOpen) return;
@@ -43,29 +52,40 @@ export const Sidebar = ({
   }, [degreeTooltipOpen]);
 
   return (
-    <SidebarContent $open={sidebarOpen}>
+    <SidebarContent
+      ref={sidebarRef}
+      $open={sidebarOpen}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      tabIndex={-1}>
       <Container direction="row">
         <SideSidebar>
-          <BackButton onClick={() => setSidebarOpen(false)}>
-            <img src={backIcon} alt="return" />
+          <BackButton
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setSidebarOpen(false)}>
+            <img src={backIcon} alt="" />
           </BackButton>
         </SideSidebar>
         <MainPanel direction="column">
           <TopSide>
             <PictureSection>
               <PicWrapper>
-                <ProfilePicture src={profilePicture} alt="profile" />
+                <ProfilePicture src={profilePicture} alt="" />
               </PicWrapper>
               <MailSection>
                 <MailText href="mailto:myathaartha@gmail.com">
                   myathaartha@gmail.com
                 </MailText>
                 <CopyButton
+                  type="button"
+                  aria-label="Copy email address"
                   onClick={() => {
                     navigator.clipboard.writeText("myathaartha@gmail.com");
                     toast.success("Copied!");
                   }}>
-                  <img src={copyIcon} alt="copy" />
+                  <img src={copyIcon} alt="" />
                   <span>Copy</span>
                 </CopyButton>
               </MailSection>
@@ -83,11 +103,12 @@ export const Sidebar = ({
                   <TooltipIcon
                     type="button"
                     onClick={() => setDegreeTooltipOpen((o) => !o)}
-                    aria-label="Show degree">
+                    aria-label="Show degree"
+                    aria-expanded={degreeTooltipOpen}>
                     i
                   </TooltipIcon>
                   {degreeTooltipOpen && (
-                    <DegreeTooltip>
+                    <DegreeTooltip role="status">
                       Masters of Science in Computer Science
                     </DegreeTooltip>
                   )}
@@ -101,31 +122,19 @@ export const Sidebar = ({
           </TopSide>
           <BotSide>
             <CardGrid>
-              {SIDEBAR_CARDS.map(({ text, iconKey }) => (
+              {SIDEBAR_CARDS.map(({ text, iconKey, path }) => (
                 <SidebarCard
                   key={text}
                   icon={sidebarCardIcons[iconKey]}
                   text={text}
-                  onClick={
-                    iconKey === "resume"
-                      ? () => setResumeModalOpen(true)
-                      : iconKey === "skillTree"
-                        ? () => {
-                            navigate("/skill-tree");
-                            setSidebarOpen(false);
-                          }
-                        : iconKey === "projects" || iconKey === "archives"
-                          ? () => {
-                              navigate("/projects");
-                              setSidebarOpen(false);
-                            }
-                          : iconKey === "hobbies"
-                            ? () => {
-                                navigate("/hobbies");
-                                setSidebarOpen(false);
-                              }
-                            : undefined
-                  }
+                  onClick={() => {
+                    if (!path) {
+                      setResumeModalOpen(true);
+                      return;
+                    }
+                    navigate(path);
+                    setSidebarOpen(false);
+                  }}
                 />
               ))}
             </CardGrid>

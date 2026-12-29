@@ -1,7 +1,8 @@
 import styled from "styled-components";
 
+import bgPoster from "../assets/media/bg-poster.webp?url";
 import cornerSparkleIcon from "../assets/icons/corner-sparkle.svg?url";
-import { SIDEBAR_WIDTH_LANDSCAPE } from "../components/Sidebar/Sidebar.css";
+import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_LANDSCAPE } from "../components/Sidebar/Sidebar.css";
 import { DARK, FONT, GOLD, GRAY, MEDIA, NEUTRAL, RGBA } from "../utils/constants";
 
 export const HomepageContainer = styled.div`
@@ -11,7 +12,8 @@ export const HomepageContainer = styled.div`
   bottom: 0;
   left: 0;
   overflow: hidden;
-  background: url("/celestia-sky.png") no-repeat center center;
+  /* First frame of the video, shown until it can play */
+  background: url(${bgPoster}) no-repeat center center;
   background-size: cover;
 `;
 
@@ -28,9 +30,22 @@ export const VideoBackground = styled.video`
   z-index: -1;
 `;
 
-export const PageButton = styled.button`
+/** Vertical space reserved below the content for the floating buttons */
+const DOCK_HEIGHT = "88px";
+const DOCK_HEIGHT_LANDSCAPE = "calc(56px + env(safe-area-inset-bottom, 0px))";
+
+/** Upright phones: menu and social icons in a top strip, buttons in a bottom one */
+const TOP_STRIP_PORTRAIT = "64px";
+const DOCK_HEIGHT_PORTRAIT = "calc(70px + env(safe-area-inset-bottom, 0px))";
+const DOCK_BOTTOM_PORTRAIT = "calc(12px + env(safe-area-inset-bottom, 0px))";
+
+interface DockedProps {
+  $docked?: boolean;
+}
+
+export const PageButton = styled.button<DockedProps & { $alone?: boolean }>`
   position: absolute;
-  bottom: 48px;
+  bottom: ${(p) => (p.$docked ? "16px" : "48px")};
   left: 50%;
   min-width: 250px;
   transform: translateX(-50%);
@@ -54,12 +69,6 @@ export const PageButton = styled.button`
   backdrop-filter: blur(2px);
   &:hover {
     background: ${RGBA.slateMuted(0.85)};
-    outline: none;
-  }
-
-  &:focus,
-  &:focus-visible {
-    outline: none;
   }
 
   ${MEDIA.mobileLandscape} {
@@ -67,6 +76,18 @@ export const PageButton = styled.button`
     min-width: 170px;
     padding: 8px 28px;
     font-size: 14px;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    /* Shares the bottom strip with "Contact Me", unless that is hidden */
+    bottom: ${DOCK_BOTTOM_PORTRAIT};
+    left: ${(p) => (p.$alone ? "16px" : "148px")};
+    right: 16px;
+    min-width: 0;
+    height: 46px;
+    padding: 0 20px 0 40px;
+    transform: none;
+    font-size: 16px;
   }
 `;
 
@@ -118,6 +139,15 @@ export const ModalOverlay = styled.div`
       margin: auto;
     }
   }
+
+  ${MEDIA.mobilePortrait} {
+    overflow-y: auto;
+    padding: 20px;
+
+    & > * {
+      margin: auto;
+    }
+  }
 `;
 
 export const ModalContainer = styled.div`
@@ -156,6 +186,13 @@ export const ModalContainer = styled.div`
   ${MEDIA.mobileLandscape} {
     min-width: min(360px, calc(100vw - 40px));
     padding: 14px 16px;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 420px;
   }
 `;
 
@@ -217,10 +254,6 @@ export const CloseButton = styled.button`
 
   &:hover {
     opacity: 0.8;
-  }
-
-  &:focus {
-    outline: none;
   }
 
   ${MEDIA.mobileLandscape} {
@@ -376,6 +409,18 @@ export const HamburgerButton = styled.button`
       height: 52px;
     }
   }
+
+  ${MEDIA.mobilePortrait} {
+    top: 6px;
+    left: 10px;
+    width: 52px;
+    height: 52px;
+
+    img {
+      width: 52px;
+      height: 52px;
+    }
+  }
 `;
 
 export const SidebarOverlay = styled.div<{ $open?: boolean }>`
@@ -383,7 +428,7 @@ export const SidebarOverlay = styled.div<{ $open?: boolean }>`
   top: 0;
   right: 0;
   bottom: 0;
-  left: 40%;
+  left: ${SIDEBAR_WIDTH};
   /* background: rgba(0, 0, 0, 0.4); */
   z-index: 499;
   /* opacity: ${(p) => (p.$open ? 1 : 0)}; */
@@ -395,20 +440,82 @@ export const SidebarOverlay = styled.div<{ $open?: boolean }>`
   }
 `;
 
-export const MainContent = styled.main`
+/** First stop for the Tab key; stays out of sight until focused */
+export const SkipLink = styled.button`
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 200;
+  padding: 10px 20px;
+  background: ${DARK.slate};
+  border: none;
+  border-radius: 6px;
+  color: ${GOLD.cream};
+  font-family: ${FONT.primary};
+  font-size: 16px;
+  transform: translate(-50%, -80px);
+
+  &:focus {
+    transform: translate(-50%, 0);
+  }
+`;
+
+export const MainContent = styled.main<DockedProps>`
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: ${(p) => (p.$docked ? DOCK_HEIGHT : 0)};
   overflow: auto;
   z-index: 0;
   font-family: ${FONT.primary};
+
+  ${MEDIA.mobileLandscape} {
+    bottom: ${(p) => (p.$docked ? DOCK_HEIGHT_LANDSCAPE : 0)};
+  }
+
+  ${MEDIA.mobilePortrait} {
+    top: ${(p) => (p.$docked ? TOP_STRIP_PORTRAIT : 0)};
+    bottom: ${(p) => (p.$docked ? DOCK_HEIGHT_PORTRAIT : 0)};
+  }
 `;
 
-export const ContactMeButton = styled.button`
+/** Opens the page menu from the Projects title bar */
+export const ProjectsMenuButton = styled.button`
   position: absolute;
-  bottom: 48px;
+  top: 8px;
+  left: 12px;
+  padding: 6px 16px;
+  background: ${DARK.slateBlue};
+  border: 1px solid ${GOLD.border};
+  border-radius: 4px;
+  color: ${GOLD.cream};
+  font-family: ${FONT.primary};
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: ${DARK.slate};
+  }
+
+  ${MEDIA.mobileLandscape} {
+    top: 5px;
+    left: calc(8px + env(safe-area-inset-left, 0px));
+    padding: 3px 12px;
+    font-size: 13px;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    top: 7px;
+    left: 10px;
+    padding: 5px 12px;
+  }
+`;
+
+export const ContactMeButton = styled.button<DockedProps>`
+  position: absolute;
+  bottom: ${(p) => (p.$docked ? "16px" : "48px")};
   left: 48px;
   display: flex;
   align-items: center;
@@ -433,16 +540,19 @@ export const ContactMeButton = styled.button`
     box-shadow: 0 4px 16px ${RGBA.black(0.25)};
   }
 
-  &:focus,
-  &:focus-visible {
-    outline: none;
-  }
-
   ${MEDIA.mobileLandscape} {
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     left: calc(12px + env(safe-area-inset-left, 0px));
     padding: 8px 16px;
     font-size: 12px;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    bottom: ${DOCK_BOTTOM_PORTRAIT};
+    left: 16px;
+    width: 120px;
+    height: 46px;
+    padding: 0;
   }
 `;
 
@@ -454,6 +564,11 @@ export const ContactFormModal = styled(ModalContainer)`
     box-sizing: border-box;
     min-width: 0;
     width: min(560px, calc(100vw - 40px));
+  }
+
+  ${MEDIA.mobilePortrait} {
+    min-width: 0;
+    max-width: 420px;
   }
 `;
 
@@ -512,12 +627,15 @@ export const FormInput = styled.input`
   }
 
   &:focus {
-    outline: none;
     border-color: ${GOLD.primary};
   }
 
   ${MEDIA.mobileLandscape} {
     padding: 6px 12px;
+    font-size: 16px;
+  }
+
+  ${MEDIA.mobilePortrait} {
     font-size: 16px;
   }
 `;
@@ -541,7 +659,6 @@ export const FormTextarea = styled.textarea`
   }
 
   &:focus {
-    outline: none;
     border-color: ${GOLD.primary};
   }
 
@@ -549,6 +666,10 @@ export const FormTextarea = styled.textarea`
     padding: 6px 12px;
     font-size: 16px;
     min-height: 64px;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    font-size: 16px;
   }
 `;
 
@@ -569,19 +690,15 @@ export const SubmitButton = styled.button`
     background: ${RGBA.goldPrimary(0.6)};
   }
 
-  &:focus {
-    outline: none;
-  }
-
   ${MEDIA.mobileLandscape} {
     padding: 8px 20px;
     font-size: 14px;
   }
 `;
 
-export const SocialIcons = styled.div`
+export const SocialIcons = styled.div<DockedProps>`
   position: absolute;
-  bottom: 48px;
+  bottom: ${(p) => (p.$docked ? "16px" : "48px")};
   right: 48px;
   display: flex;
   flex-direction: column;
@@ -592,6 +709,13 @@ export const SocialIcons = styled.div`
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     right: calc(12px + env(safe-area-inset-right, 0px));
     gap: 8px;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    top: 14px;
+    right: 16px;
+    bottom: auto;
+    flex-direction: row;
   }
 `;
 
@@ -627,6 +751,11 @@ export const SocialIconLink = styled.a`
       width: 16px;
       height: 16px;
     }
+  }
+
+  ${MEDIA.mobilePortrait} {
+    width: 36px;
+    height: 36px;
   }
 `;
 

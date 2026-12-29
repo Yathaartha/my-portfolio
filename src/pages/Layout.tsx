@@ -1,13 +1,16 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import paimonMenuIcon from "../assets/icons/Icon_Paimon_Menu.png";
+import bgVideo from "../assets/media/bg.webm";
 import { Sidebar } from "../components/Sidebar/Sidebar";
+import { useContactForm } from "../hooks/useContactForm";
+import { useDialog } from "../hooks/useDialog";
 import {
     Checkmark, CloseButton, ContactFormModal, ContactMeButton, Corner, DiamondCheck, DiamondIcon,
     DiamondOutline, Form, FormGroup, FormInput, FormLabel, FormTextarea, HamburgerButton,
     HomepageContainer, MainContent, ModalContainer, ModalOverlay, ModalTitle, NavItem,
-    NavItemCheckmark, NavList, PageButton, SidebarOverlay, SocialIconLink, SocialIcons,
+    NavItemCheckmark, NavList, PageButton, ProjectsMenuButton, SidebarOverlay, SkipLink, SocialIconLink, SocialIcons,
     SubmitButton, TitleDecoration, TitleDivider, VideoBackground
 } from "./Layout.css";
 
@@ -23,6 +26,12 @@ const PAGE_NAMES: Record<string, string> = Object.fromEntries(
   PAGES.map((p) => [p.path, p.name]),
 );
 
+/** Visitors who asked for less motion or less data get the still image */
+const SKIP_VIDEO =
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+  (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    ?.saveData === true;
+
 interface LayoutProps {
   pageName?: string;
   children?: React.ReactNode;
@@ -35,8 +44,30 @@ function Layout({ pageName: propPageName, children }: LayoutProps) {
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pageName = propPageName ?? PAGE_NAMES[location.pathname] ?? "Home";
+  const { handleSubmit, sending } = useContactForm(() =>
+    setContactModalOpen(false),
+  );
+  /** Pages with a scrolling panel keep the floating buttons in a strip below it */
+  const docked = location.pathname !== "/";
   const isProjectsPage = location.pathname === "/projects";
   const isContactPage = location.pathname === "/contact";
+
+  const mainRef = useRef<HTMLElement>(null);
+  const pageMenuRef = useDialog<HTMLDivElement>({
+    open: modalOpen,
+    onClose: () => setModalOpen(false),
+  });
+  const contactRef = useDialog<HTMLDivElement>({
+    open: contactModalOpen,
+    onClose: () => setContactModalOpen(false),
+  });
+
+  // Each page has its own Layout, so this runs once per page change. Skipped on
+  // the first page of the visit, where the browser starts at the top anyway.
+  const isFirstPage = useRef(location.key === "default");
+  useEffect(() => {
+    if (!isFirstPage.current) mainRef.current?.focus({ preventScroll: true });
+  }, []);
 
   const handleNavClick = (path: string) => {
     navigate(path);
@@ -46,9 +77,15 @@ function Layout({ pageName: propPageName, children }: LayoutProps) {
 
   return (
     <HomepageContainer>
-      <VideoBackground autoPlay loop muted playsInline>
-        <source src="/bg.webm" type="video/webm" />
-      </VideoBackground>
+      <SkipLink type="button" onClick={() => mainRef.current?.focus()}>
+        Skip to content
+      </SkipLink>
+      {/* Projects has its own background, which would hide the video */}
+      {!SKIP_VIDEO && !isProjectsPage && (
+        <VideoBackground autoPlay loop muted playsInline>
+          <source src={bgVideo} type="video/webm" />
+        </VideoBackground>
+      )}
       {!isProjectsPage && (
         <>
           <HamburgerButton
@@ -66,23 +103,35 @@ function Layout({ pageName: propPageName, children }: LayoutProps) {
           <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
         </>
       )}
-      <MainContent>{children ?? <Outlet />}</MainContent>
+      <MainContent
+        ref={mainRef}
+        tabIndex={-1}
+        $docked={docked && !isProjectsPage}>
+        {children ?? <Outlet />}
+      </MainContent>
 
       {!isProjectsPage && !isContactPage && (
-        <ContactMeButton type="button" onClick={() => setContactModalOpen(true)}>
+        <ContactMeButton type="button" $docked={docked} onClick={() => setContactModalOpen(true)}>
           Contact Me
         </ContactMeButton>
       )}
 
       {contactModalOpen && (
         <ModalOverlay onClick={() => setContactModalOpen(false)}>
-          <ContactFormModal onClick={(e) => e.stopPropagation()}>
+          <ContactFormModal
+            ref={contactRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Get in touch"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}>
             <Corner className="top-left" />
             <Corner className="top-right" />
             <Corner className="bottom-left" />
             <Corner className="bottom-right" />
             <CloseButton
               type="button"
+              aria-label="Close"
               onClick={() => setContactModalOpen(false)}>
               <svg viewBox="0 0 24 24" fill="none">
                 <line
@@ -201,11 +250,7 @@ function Layout({ pageName: propPageName, children }: LayoutProps) {
               <TitleDecoration>◆</TitleDecoration>
             </ModalTitle>
             <TitleDivider />
-            <Form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setContactModalOpen(false);
-              }}>
+            <Form onSubmit={handleSubmit}>
               <FormGroup>
                 <FormLabel htmlFor="contact-name">Name</FormLabel>
                 <FormInput
@@ -235,14 +280,16 @@ function Layout({ pageName: propPageName, children }: LayoutProps) {
                   required
                 />
               </FormGroup>
-              <SubmitButton type="submit">Send</SubmitButton>
+              <SubmitButton type="submit" disabled={sending}>
+                {sending ? "Sending..." : "Send"}
+              </SubmitButton>
             </Form>
           </ContactFormModal>
         </ModalOverlay>
       )}
 
       {!isProjectsPage && (
-      <SocialIcons>
+      <SocialIcons $docked={docked}>
         <SocialIconLink
           href="https://www.linkedin.com/in/yathaartha-maharjan/"
           target="_blank"
@@ -279,8 +326,14 @@ function Layout({ pageName: propPageName, children }: LayoutProps) {
       </SocialIcons>
       )}
 
+      {isProjectsPage && (
+        <ProjectsMenuButton type="button" aria-haspopup="dialog" onClick={() => setModalOpen(true)}>
+          ◆ Menu
+        </ProjectsMenuButton>
+      )}
+
       {!isProjectsPage && (
-        <PageButton type="button" onClick={() => setModalOpen(true)}>
+        <PageButton type="button" aria-label={`${pageName}, change page`} aria-haspopup="dialog" $docked={docked} $alone={isContactPage} onClick={() => setModalOpen(true)}>
         <DiamondIcon>
           <Checkmark
             viewBox="0 0 24 24"
@@ -298,12 +351,18 @@ function Layout({ pageName: propPageName, children }: LayoutProps) {
 
       {modalOpen && (
         <ModalOverlay onClick={() => setModalOpen(false)}>
-          <ModalContainer onClick={(e) => e.stopPropagation()}>
+          <ModalContainer
+            ref={pageMenuRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Select destination"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}>
             <Corner className="top-left"></Corner>
             <Corner className="top-right"></Corner>
             <Corner className="bottom-left"></Corner>
             <Corner className="bottom-right"></Corner>
-            <CloseButton type="button" onClick={() => setModalOpen(false)}>
+            <CloseButton type="button" aria-label="Close" onClick={() => setModalOpen(false)}>
               <svg viewBox="0 0 24 24" fill="none">
                 <line
                   x1="4"
@@ -432,6 +491,7 @@ function Layout({ pageName: propPageName, children }: LayoutProps) {
                     key={path}
                     type="button"
                     $selected={isSelected}
+                    aria-current={isSelected ? "page" : undefined}
                     className={isSelected ? "selected" : ""}
                     onClick={() => handleNavClick(path)}>
                     {isSelected ? (

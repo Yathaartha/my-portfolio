@@ -1,18 +1,10 @@
+/* Latin subset; see src/assets/fonts/README.md */
 @font-face {
   font-family: "HYWenHei-85W";
-  src: url("/fonts/zh-cn.ttf") format("truetype");
+  src: url("./assets/fonts/hywenhei-latin.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-}
-
-@font-face {
-  font-family: "HYWenHei-85W";
-  src: url("/fonts/ja-jp.ttf") format("truetype");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+3040-309F, U+30A0-30FF, U+31F0-31FF, U+FF00-FFEF;
 }
 
 :root {
@@ -83,6 +75,19 @@ button {
   background-color: #1a1a1a;
   cursor: pointer;
   transition: border-color 0.25s;
+}
+
+/* Shown when moving around with the keyboard. The dark band keeps the gold
+   visible on bright backgrounds. */
+:root :focus-visible:not([tabindex="-1"]) {
+  outline: 3px solid #e8c547;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px rgba(26, 30, 36, 0.85);
+}
+
+/* Page areas and popups that receive focus from code, not from Tab */
+:root [tabindex="-1"]:focus {
+  outline: none;
 }
 
 /* Genshin Impact-style scrollbar */

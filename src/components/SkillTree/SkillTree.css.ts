@@ -1,5 +1,6 @@
 import styled, { keyframes } from "styled-components";
 
+import celestiaSky from "../../assets/images/celestia-sky.webp?url";
 import { DARK, FONT, GOLD, MEDIA, RGBA } from "../../utils/constants";
 
 const linePulse = keyframes`
@@ -13,7 +14,7 @@ export const SkillTreeContainer = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background: url("/celestia-sky.png") no-repeat center center fixed;
+  background: url(${celestiaSky}) no-repeat center center fixed;
   background-size: cover;
   background-color: ${DARK.navy};
   font-family: ${FONT.primary};
@@ -48,6 +49,15 @@ export const SkillsColumn = styled.div`
     gap: 8px;
     padding: 8px 12px;
   }
+
+  ${MEDIA.mobilePortrait} {
+    box-sizing: border-box;
+    top: 68px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
 `;
 
 export const ConstellationSection = styled.section<{ $category: string }>`
@@ -75,6 +85,10 @@ export const ConstellationTitle = styled.h2`
   ${MEDIA.mobileLandscape} {
     font-size: 15px;
     margin-bottom: 4px;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    font-size: 17px;
   }
 `;
 
@@ -206,6 +220,15 @@ export const SidePanel = styled.aside`
     width: min(360px, 50vw);
     padding: 16px 40px 16px calc(16px + env(safe-area-inset-left, 0px));
   }
+
+  ${MEDIA.mobilePortrait} {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    padding: 24px;
+    background: ${RGBA.slate(0.94)};
+    border-right: none;
+  }
 `;
 
 export const SidePanelTitle = styled.h3`
@@ -273,6 +296,10 @@ export const ProjectDescription = styled.p`
   color: ${RGBA.cream(0.8)};
   margin: 0;
   line-height: 1.5;
+
+  ${MEDIA.mobilePortrait} {
+    font-size: 14px;
+  }
 `;
 
 export const ClosePanelButton = styled.button`
@@ -321,6 +348,11 @@ export const BackButton = styled.button`
     left: calc(12px + env(safe-area-inset-left, 0px));
     padding: 6px 14px;
     font-size: 14px;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    top: 14px;
+    left: 16px;
   }
 `;
 
