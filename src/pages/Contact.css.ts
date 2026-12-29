@@ -10,14 +10,19 @@ export const ContactWrapper = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 40px 24px 100px;
+  box-sizing: border-box;
+  padding: 40px 24px 24px;
   min-height: 100%;
   font-family: ${FONT.primary};
 
   ${MEDIA.mobileLandscape} {
-    /* Clear the floating menu (left), social icons (right) and page button (bottom) */
-    padding: 12px calc(56px + env(safe-area-inset-right, 0px)) 64px
+    /* Clear the floating menu (left) and social icons (right) */
+    padding: 12px calc(56px + env(safe-area-inset-right, 0px)) 12px
       calc(66px + env(safe-area-inset-left, 0px));
+  }
+
+  ${MEDIA.mobilePortrait} {
+    padding: 6px 12px 12px;
   }
 `;
 
@@ -235,12 +240,15 @@ export const FormInput = styled.input`
   }
 
   &:focus {
-    outline: none;
     border-color: ${GOLD.primary};
     background: ${RGBA.white(0.1)};
   }
 
   ${MEDIA.mobileLandscape} {
+    font-size: 16px;
+  }
+
+  ${MEDIA.mobilePortrait} {
     font-size: 16px;
   }
 `;
@@ -265,13 +273,16 @@ export const FormTextarea = styled.textarea`
   }
 
   &:focus {
-    outline: none;
     border-color: ${GOLD.primary};
     background: ${RGBA.white(0.1)};
   }
 
   ${MEDIA.mobileLandscape} {
     min-height: 90px;
+    font-size: 16px;
+  }
+
+  ${MEDIA.mobilePortrait} {
     font-size: 16px;
   }
 `;
@@ -307,10 +318,6 @@ export const SubmitButton = styled.button`
       0 6px 20px ${RGBA.goldPrimary(0.4)},
       inset 0 1px 0 ${RGBA.white(0.4)};
     transform: translateY(-1px);
-  }
-
-  &:focus {
-    outline: none;
   }
 
   ${MEDIA.mobileLandscape} {

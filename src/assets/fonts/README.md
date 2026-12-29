@@ -13,3 +13,10 @@ Place HYWenHei-85W font files here for web use.
 ## License
 
 Ensure you have proper authorization from Hanyi Fonts (北京汉仪创新科技股份有限公司) before using this font commercially.
+
+## Why the font file is small
+
+`hywenhei-latin.woff2` holds only Latin letters, punctuation and the symbols the
+site uses (30 KB instead of 11 MB). Any other character falls back to a system
+font. To add characters, subset `assets-originals/zh-cn.ttf` again, for example
+with `pyftsubset` from fonttools.

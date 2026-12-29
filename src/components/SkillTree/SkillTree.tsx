@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
+import { useDialog } from "../../hooks/useDialog";
 import {
   CONNECTIONS,
   CONSTELLATION_NAMES,
@@ -39,44 +40,73 @@ import {
 
 const CONSTELLATION_ORDER: SkillCategory[] = ["anemo", "geo", "electro", "soft"];
 
+interface Line {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+/** Lines may reach this far past the visible part of the list */
+const LINE_PADDING = 8;
+
 function SkillTree() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [selectedNode, setSelectedNode] = useState<SkillNode | null>(null);
-  const [nodePositions, setNodePositions] = useState<Map<string, { x: number; y: number }>>(new Map());
+  const [lines, setLines] = useState<Line[]>([]);
   const nodeRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const skillsColumnRef = useRef<HTMLDivElement>(null);
 
-  const updatePositions = useCallback(() => {
+  const panelRef = useDialog<HTMLElement>({
+    open: selectedNode !== null,
+    onClose: () => setSelectedNode(null),
+  });
+
+  /** Measures the skill icons and draws a line between the connected ones */
+  const updateLines = useCallback(() => {
     requestAnimationFrame(() => {
-      const positions = new Map<string, { x: number; y: number }>();
-      nodeRefs.current.forEach((el, id) => {
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          positions.set(id, {
-            x: rect.left + rect.width / 2,
-            y: rect.top + rect.height / 2,
-          });
-        }
-      });
-      setNodePositions(positions);
+      const area = skillsColumnRef.current?.getBoundingClientRect();
+      if (!area) return;
+
+      const visibleCenter = (id: string) => {
+        const rect = nodeRefs.current.get(id)?.getBoundingClientRect();
+        if (!rect) return null;
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const visible =
+          x >= area.left - LINE_PADDING &&
+          x <= area.right + LINE_PADDING &&
+          y >= area.top - LINE_PADDING &&
+          y <= area.bottom + LINE_PADDING;
+        return visible ? { x, y } : null;
+      };
+
+      setLines(
+        CONNECTIONS.flatMap(({ from, to }) => {
+          const a = visibleCenter(from);
+          const b = visibleCenter(to);
+          return a && b ? [{ x1: a.x, y1: a.y, x2: b.x, y2: b.y }] : [];
+        }),
+      );
     });
   }, []);
 
   useEffect(() => {
-    const timer1 = setTimeout(updatePositions, 150);
-    const timer2 = setTimeout(updatePositions, 1200);
-    window.addEventListener("resize", updatePositions);
+    const timer1 = setTimeout(updateLines, 150);
+    const timer2 = setTimeout(updateLines, 1200);
+    window.addEventListener("resize", updateLines);
     const skillsEl = skillsColumnRef.current;
     if (skillsEl) {
-      skillsEl.addEventListener("scroll", updatePositions);
+      skillsEl.addEventListener("scroll", updateLines);
     }
     return () => {
       clearTimeout(timer1);
       clearTimeout(timer2);
-      window.removeEventListener("resize", updatePositions);
-      skillsEl?.removeEventListener("scroll", updatePositions);
+      window.removeEventListener("resize", updateLines);
+      skillsEl?.removeEventListener("scroll", updateLines);
     };
-  }, [updatePositions, selectedNode]);
+  }, [updateLines, selectedNode]);
 
   const [viewport, setViewport] = useState({ w: 1920, h: 1080 });
   useEffect(() => {
@@ -85,30 +115,6 @@ function SkillTree() {
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, []);
-
-  const getConnectedLines = () => {
-    const lines: { x1: number; y1: number; x2: number; y2: number }[] = [];
-    const skillsEl = skillsColumnRef.current;
-    const padding = 8;
-    const inVisibleArea = (p: { x: number; y: number }) => {
-      if (!skillsEl) return true;
-      const rect = skillsEl.getBoundingClientRect();
-      return (
-        p.x >= rect.left - padding &&
-        p.x <= rect.right + padding &&
-        p.y >= rect.top - padding &&
-        p.y <= rect.bottom + padding
-      );
-    };
-    CONNECTIONS.forEach(({ from, to }) => {
-      const p1 = nodePositions.get(from);
-      const p2 = nodePositions.get(to);
-      if (p1 && p2 && inVisibleArea(p1) && inVisibleArea(p2)) {
-        lines.push({ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y });
-      }
-    });
-    return lines;
-  };
 
   const allNodes = [...SKILL_NODES, ...SOFT_SKILL_NODES];
   const nodesByCategory = CONSTELLATION_ORDER.reduce(
@@ -127,7 +133,11 @@ function SkillTree() {
   return (
     <SkillTreeContainer>
       {!selectedNode && (
-        <BackButton type="button" onClick={() => navigate(-1)}>
+        <BackButton type="button" onClick={() => {
+            // "default" means this is the first page of the visit
+            if (location.key === "default") navigate("/");
+            else navigate(-1);
+          }}>
           ← Back
         </BackButton>
       )}
@@ -144,7 +154,7 @@ function SkillTree() {
               width: "100%",
               height: "100%",
             }}>
-            {getConnectedLines().map((line, i) => (
+            {lines.map((line, i) => (
               <GlowLine key={i} x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} />
             ))}
           </ConnectionSvg>
@@ -173,6 +183,7 @@ function SkillTree() {
                           else nodeRefs.current.delete(node.id);
                         }}
                         type="button"
+                        aria-label={`${node.name}, level ${node.level} of ${node.maxLevel}`}
                         onClick={() => setSelectedNode(node)}>
                         {node.icon}
                       </StarNode>
@@ -191,7 +202,12 @@ function SkillTree() {
             onClick={() => setSelectedNode(null)}
             aria-hidden="true"
           />
-          <SidePanel>
+          <SidePanel
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${selectedNode.name} details`}
+            tabIndex={-1}>
             <ClosePanelButton type="button" onClick={() => setSelectedNode(null)} aria-label="Close panel">
               ×
             </ClosePanelButton>

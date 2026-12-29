@@ -1,6 +1,6 @@
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 
-import celestiaDark from "../../assets/images/celestia-dark.png?url";
+import celestiaDark from "../../assets/images/celestia-dark.webp?url";
 import { DARK, FONT, GOLD, GRAY, MEDIA, PURPLE, RGBA } from "../../utils/constants";
 
 const RARITY_GRADIENTS: Record<number, string> = {
@@ -27,6 +27,14 @@ export const ProjectsContainer = styled.div`
     filter: blur(8px);
     z-index: -1;
   }
+
+  ${MEDIA.mobilePortrait} {
+    /* Category tabs on top, cards below */
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 0;
+    padding-top: 48px;
+  }
 `;
 
 export const TimerBar = styled.div`
@@ -48,9 +56,24 @@ export const TimerBar = styled.div`
     padding: 8px 16px;
     font-size: 15px;
   }
+
+  ${MEDIA.mobilePortrait} {
+    box-sizing: border-box;
+    height: 48px;
+    padding: 10px 16px;
+  }
 `;
 
-export const LeftSidebar = styled.aside`
+/** On upright phones the project details cover these, so skip them with Tab */
+const hiddenWhenCovered = css<{ $covered?: boolean }>`
+  ${MEDIA.mobilePortrait} {
+    visibility: ${(p) => (p.$covered ? "hidden" : "visible")};
+    transition: visibility 0s linear ${(p) => (p.$covered ? "0.4s" : "0s")};
+  }
+`;
+
+export const LeftSidebar = styled.nav<{ $covered?: boolean }>`
+  ${hiddenWhenCovered}
   width: 200px;
   min-width: 200px;
   padding: 80px 0 24px;
@@ -71,9 +94,29 @@ export const LeftSidebar = styled.aside`
     padding: 52px 0 12px env(safe-area-inset-left, 0px);
     overflow-y: auto;
   }
+
+  ${MEDIA.mobilePortrait} {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    flex-shrink: 0;
+    flex-direction: row;
+    gap: 2px;
+    padding: 8px 8px;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 2px solid ${GOLD.border};
+    scrollbar-width: none;
+  }
 `;
 
 export const CategoryButton = styled.button<{ $active?: boolean }>`
+  /* Inside, because the row clips anything outside it */
+  &&:focus-visible {
+    outline-offset: -3px;
+    box-shadow: none;
+  }
+
   padding: 14px 20px;
   margin: 0 12px;
   background: ${(p) => (p.$active ? RGBA.border(0.3) : "transparent")};
@@ -98,6 +141,18 @@ export const CategoryButton = styled.button<{ $active?: boolean }>`
     margin: 0 8px;
     font-size: 13px;
   }
+
+  ${MEDIA.mobilePortrait} {
+    flex: 1 0 auto;
+    margin: 0;
+    padding: 10px 7px;
+    border-left: none;
+    border-bottom: 3px solid
+    ${(p) => (p.$active ? GOLD.primary : "transparent")};
+    font-size: 12.5px;
+    text-align: center;
+    white-space: nowrap;
+  }
 `;
 
 export const ContentWrapper = styled.div`
@@ -106,9 +161,14 @@ export const ContentWrapper = styled.div`
   min-width: 0;
   overflow: hidden;
   font-family: ${FONT.primary};
+
+  ${MEDIA.mobilePortrait} {
+    min-height: 0;
+  }
 `;
 
-export const GridArea = styled.main`
+export const GridArea = styled.div<{ $covered?: boolean }>`
+  ${hiddenWhenCovered}
   flex: 1;
   padding: 80px 24px 24px;
   overflow-y: auto;
@@ -117,6 +177,12 @@ export const GridArea = styled.main`
 
   ${MEDIA.mobileLandscape} {
     padding: 52px calc(16px + env(safe-area-inset-right, 0px)) 16px 16px;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    /* The details cover the grid instead of squeezing it */
+    flex: 1 !important;
+    padding: 16px;
   }
 `;
 
@@ -136,6 +202,10 @@ export const ProjectGrid = styled.div`
 
   ${MEDIA.mobileLandscape} {
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+  }
+
+  ${MEDIA.mobilePortrait} {
     gap: 12px;
   }
 `;
@@ -179,7 +249,17 @@ export const CardIcon = styled.div`
   }
 `;
 
+export const CardImage = styled.img`
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+`;
+
 export const CardNameBar = styled.div`
+  position: relative;
+  box-sizing: border-box;
   width: 100%;
   padding: 12px 16px;
   background: rgba(0, 0, 0, 0.6);
@@ -192,6 +272,11 @@ export const CardNameBar = styled.div`
   ${MEDIA.mobileLandscape} {
     padding: 8px 10px;
     font-size: 12px;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    padding: 10px 6px;
+    font-size: 13px;
   }
 `;
 
@@ -222,6 +307,16 @@ export const DetailPanel = styled.aside`
     min-width: 0;
     padding: 40px env(safe-area-inset-right, 0px) 0 0;
   }
+
+  ${MEDIA.mobilePortrait} {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    max-width: none;
+    height: auto;
+    padding-top: 48px;
+    border-left: none;
+  }
 `;
 
 export const DetailContent = styled.div`
@@ -234,6 +329,10 @@ export const DetailContent = styled.div`
 
   ${MEDIA.mobileLandscape} {
     padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  ${MEDIA.mobilePortrait} {
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
   }
 `;
 
@@ -272,17 +371,26 @@ export const DetailProjectIcon = styled.div`
   border-radius: 12px;
   overflow: hidden;
 
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
   ${MEDIA.mobileLandscape} {
     width: 72px;
     height: 72px;
     margin-bottom: 12px;
     font-size: 44px;
+  }
+`;
+
+export const DetailImage = styled.img`
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin: 28px 0 20px;
+  object-fit: cover;
+  border: 2px solid ${RGBA.gold(0.5)};
+  border-radius: 8px;
+
+  ${MEDIA.mobileLandscape} {
+    margin: 22px 0 12px;
   }
 `;
 
@@ -297,6 +405,10 @@ export const DetailTitle = styled.h2`
 
   ${MEDIA.mobileLandscape} {
     font-size: 17px;
+    padding-right: 0;
+  }
+
+  ${MEDIA.mobilePortrait} {
     padding-right: 0;
   }
 `;
@@ -381,13 +493,37 @@ export const AttributeValue = styled.span`
   color: ${GOLD.cream};
 `;
 
-export const ExchangeButton = styled.a`
+export const DetailLinks = styled.div`
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  /* Stay visible while a long description scrolls behind */
+  position: sticky;
+  bottom: 0;
+  margin: auto -24px -24px;
+  padding: 16px 24px 24px;
+  background: linear-gradient(180deg, transparent 0%, ${DARK.deep} 16px);
+
+  ${MEDIA.mobileLandscape} {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin: auto -16px 0;
+    padding: 14px 16px 8px;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    margin: auto -20px calc(-16px - env(safe-area-inset-bottom, 0px));
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+`;
+
+export const ExchangeButton = styled.a<{ $secondary?: boolean }>`
+  display: flex;
+  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
-  /* width: 100%; */
-  margin-top: auto;
-  padding: 18px 24px;
+  padding: 16px 20px;
+  white-space: nowrap;
   background: linear-gradient(
     180deg,
     ${GOLD.primary} 0%,
@@ -420,10 +556,23 @@ export const ExchangeButton = styled.a`
     transform: translateY(-1px);
   }
 
+  ${(p) =>
+    p.$secondary &&
+    css`
+      &,
+      &:hover {
+        background: ${RGBA.gold(0.12)};
+        color: ${GOLD.cream};
+      }
+
+      &:hover {
+        background: ${RGBA.gold(0.25)};
+      }
+    `}
+
   ${MEDIA.mobileLandscape} {
-    margin-top: 16px;
-    padding: 10px 16px;
-    font-size: 15px;
+    padding: 8px 6px;
+    font-size: 13px;
   }
 `;
 

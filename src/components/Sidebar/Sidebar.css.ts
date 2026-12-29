@@ -3,6 +3,9 @@ import styled from "styled-components";
 import nameCard from "../../assets/images/Namecard_Background_Fontaine_Judgment.webp?url";
 import { GOLD, GRAY, MEDIA, NEUTRAL, RGBA } from "../../utils/constants";
 
+/** Sidebar width; the minimum keeps the profile from overflowing on tablets */
+export const SIDEBAR_WIDTH = "max(40%, min(460px, 100vw))";
+
 /** Sidebar width on phones in landscape (also used by the click-away overlay) */
 export const SIDEBAR_WIDTH_LANDSCAPE = "min(600px, 80vw)";
 
@@ -10,7 +13,7 @@ export const SidebarContent = styled.aside<{ $open?: boolean }>`
   position: fixed;
   top: 0;
   left: 0;
-  width: 40%;
+  width: ${SIDEBAR_WIDTH};
   height: 100%;
   /* background: rgba(44, 54, 71, 0.95); */
   backdrop-filter: blur(4px);
@@ -19,12 +22,15 @@ export const SidebarContent = styled.aside<{ $open?: boolean }>`
   /* padding: 24px 16px; */
   z-index: 500;
   transform: translateX(${(p) => (p.$open ? "0" : "-100%")});
-  transition: transform 0.3s ease;
+  /* Hidden once closed, so nothing peeks out or takes keyboard focus */
+  visibility: ${(p) => (p.$open ? "visible" : "hidden")};
+  transition:
+    transform 0.3s ease,
+    visibility 0s linear ${(p) => (p.$open ? "0s" : "0.3s")};
   z-index: 100;
 
   ${MEDIA.mobileLandscape} {
     width: ${SIDEBAR_WIDTH_LANDSCAPE};
-    /* Keep wide content from peeking out while the sidebar is closed */
     overflow: hidden;
   }
 `;
@@ -78,9 +84,18 @@ export const SideSidebar = styled.div`
     flex-shrink: 0;
     padding: 8px 4px 8px calc(4px + env(safe-area-inset-left, 0px));
   }
+
+  ${MEDIA.mobilePortrait} {
+    width: 48px;
+    min-width: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    padding: 10px 4px;
+  }
 `;
 
-export const BackButton = styled.div`
+export const BackButton = styled.button`
+  box-sizing: content-box;
   width: 25px;
   height: 25px;
   display: flex;
@@ -128,6 +143,15 @@ export const TopSide = styled.div`
     gap: 8px;
     overflow-y: auto;
   }
+
+  ${MEDIA.mobilePortrait} {
+    /* Picture and email on one row, details below */
+    height: auto;
+    margin-top: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px 14px;
+  }
 `;
 
 export const PictureSection = styled.div`
@@ -143,9 +167,15 @@ export const PictureSection = styled.div`
     height: auto;
     gap: 6px;
   }
+
+  ${MEDIA.mobilePortrait} {
+    height: auto;
+    flex-direction: row;
+  }
 `;
 
 export const PicWrapper = styled.div`
+  flex-shrink: 0;
   width: 100px;
   height: 100px;
   border-radius: 50%;
@@ -156,6 +186,12 @@ export const PicWrapper = styled.div`
     width: 56px;
     height: 56px;
     border-width: 5px;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    width: 76px;
+    height: 76px;
+    border-width: 6px;
   }
 `;
 
@@ -196,9 +232,18 @@ export const MailText = styled.a`
   ${MEDIA.mobileLandscape} {
     font-size: 9px;
   }
+
+  ${MEDIA.mobilePortrait} {
+    font-size: 11px;
+  }
 `;
 
-export const CopyButton = styled.div`
+export const CopyButton = styled.button`
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: inherit;
   opacity: 1;
   cursor: pointer;
   display: flex;
@@ -226,6 +271,14 @@ export const InfoSection = styled.div`
 
   ${MEDIA.mobileLandscape} {
     gap: 4px;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    min-width: 0;
+
+    & > * {
+      box-sizing: border-box;
+    }
   }
 `;
 export const NameSection = styled.div`
@@ -314,10 +367,6 @@ export const TooltipIcon = styled.button`
     background: ${NEUTRAL.white};
   }
 
-  &:focus {
-    outline: none;
-  }
-
   ${MEDIA.mobileLandscape} {
     width: 16px;
     height: 16px;
@@ -350,6 +399,10 @@ export const BioSection = styled.div`
 
   ${MEDIA.mobileLandscape} {
     font-size: 11px;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    text-align: left;
   }
 `;
 
@@ -396,9 +449,16 @@ export const CardGrid = styled.div`
     grid-template-rows: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
+
+  ${MEDIA.mobilePortrait} {
+    gap: 10px;
+  }
 `;
 
-export const SidebarCard = styled.div`
+export const SidebarCard = styled.button`
+  padding: 0;
+  border: none;
+  border-radius: 0;
   display: flex;
   flex-direction: column;
   align-items: center;

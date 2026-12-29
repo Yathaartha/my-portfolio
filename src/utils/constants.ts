@@ -3,6 +3,8 @@
  * Use these constants for consistent theming.
  */
 
+export const CONTACT_EMAIL = "myathaartha@gmail.com";
+
 /** Primary font stack - use everywhere for consistent typography */
 export const FONT = {
   primary: '"HYWenHei-85W", system-ui, Arial, Helvetica, sans-serif',
@@ -73,8 +75,7 @@ export const RGBA = {
 } as const;
 
 /**
- * Shared media queries. Phones are supported in landscape only; portrait
- * phones get a "rotate your device" overlay (see RotateDeviceOverlay).
+ * Shared media queries for phones. Everything else uses the desktop layout.
  */
 export const MEDIA = {
   /** Phone held sideways: landscape with a short viewport */

@@ -1,4 +1,4 @@
-import toast from "react-hot-toast";
+import { useContactForm } from "../hooks/useContactForm";
 import Layout from "./Layout";
 import {
   ContactCard,
@@ -23,6 +23,8 @@ import {
 } from "./Contact.css";
 
 function Contact() {
+  const { handleSubmit, sending } = useContactForm();
+
   return (
     <Layout pageName="Contact">
       <ContactWrapper>
@@ -96,11 +98,7 @@ function Contact() {
 
           <FormSection>
             <FormTitle>Compose Message</FormTitle>
-            <Form
-              onSubmit={(e) => {
-                e.preventDefault();
-                toast.success("Message sent! I'll get back to you soon.");
-              }}>
+            <Form onSubmit={handleSubmit}>
               <FormGroup>
                 <FormLabel htmlFor="contact-name">Name</FormLabel>
                 <FormInput
@@ -130,7 +128,9 @@ function Contact() {
                   required
                 />
               </FormGroup>
-              <SubmitButton type="submit">Send Message</SubmitButton>
+              <SubmitButton type="submit" disabled={sending}>
+                {sending ? "Sending..." : "Send Message"}
+              </SubmitButton>
             </Form>
           </FormSection>
         </ContactPanel>

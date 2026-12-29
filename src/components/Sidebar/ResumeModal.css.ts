@@ -16,6 +16,10 @@ export const ModalOverlay = styled.div`
   ${MEDIA.mobileLandscape} {
     padding: 12px;
   }
+
+  ${MEDIA.mobilePortrait} {
+    padding: 12px;
+  }
 `;
 
 export const ResumeModalContainer = styled.div`
@@ -34,7 +38,17 @@ export const ResumeModalContainer = styled.div`
     0 8px 32px ${RGBA.black(0.3)};
   color: ${DARK.slate};
 
+  /* The usual gold outline is too faint on this light background */
+  && :focus-visible {
+    outline-color: ${DARK.slateBlue};
+    box-shadow: none;
+  }
+
   ${MEDIA.mobileLandscape} {
+    max-height: calc(100dvh - 24px);
+  }
+
+  ${MEDIA.mobilePortrait} {
     max-height: calc(100dvh - 24px);
   }
 `;
@@ -84,10 +98,6 @@ export const CloseButton = styled.button`
     opacity: 0.8;
   }
 
-  &:focus {
-    outline: none;
-  }
-
   ${MEDIA.mobileLandscape} {
     top: 6px;
     right: 6px;
@@ -105,6 +115,11 @@ export const ResumeName = styled.h1`
   ${MEDIA.mobileLandscape} {
     margin: 14px 40px 2px;
     font-size: 20px;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    margin: 40px 20px 4px;
+    font-size: 24px;
   }
 `;
 
@@ -130,6 +145,10 @@ export const ResumeContact = styled.p`
     margin: 0 24px 8px;
     font-size: 11px;
   }
+
+  ${MEDIA.mobilePortrait} {
+    margin: 0 20px 14px;
+  }
 `;
 
 export const TitleDivider = styled.div`
@@ -148,9 +167,19 @@ export const TitleDivider = styled.div`
     width: calc(100% - 48px);
     margin-bottom: 12px;
   }
+
+  ${MEDIA.mobilePortrait} {
+    width: calc(100% - 40px);
+    margin-bottom: 16px;
+  }
 `;
 
 export const ResumeBody = styled.div`
+  /* Inside, because the popup clips anything outside it */
+  &&:focus-visible {
+    outline-offset: -3px;
+  }
+
   flex: 1;
   overflow-y: auto;
   padding: 0 40px 32px;
@@ -180,6 +209,11 @@ export const ResumeBody = styled.div`
   ${MEDIA.mobileLandscape} {
     padding: 0 24px 16px;
   }
+
+  ${MEDIA.mobilePortrait} {
+    padding: 0 20px 24px;
+    font-size: 14px;
+  }
 `;
 
 export const ResumeSection = styled.section`
@@ -189,8 +223,16 @@ export const ResumeSection = styled.section`
     margin-bottom: 0;
   }
 
-  li {
+  li,
+  .summary {
     text-align: justify;
+  }
+
+  ${MEDIA.mobilePortrait} {
+    li,
+    .summary {
+      text-align: left;
+    }
   }
 `;
 
